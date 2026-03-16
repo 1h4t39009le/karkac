@@ -7,4 +7,4 @@ set(KARKAC_INCLUDE_DIR
     ${CMAKE_CURRENT_SOURCE_DIR}/include CACHE INTERNAL ""
 )
 add_subdirectory(lib/arena)
-add_subdirectory(tool/kac)
+add_subdirectory(tools/kac)

@@ -6,7 +6,7 @@
 #include <karkac/arena.h>
 
 int main(){
-    FILE *file = fopen("tool/kac/main.c", "r");
+    FILE *file = fopen("tools/kac/main.c", "r");
     kac_Tokenizer tok;
     assert(kac_InitTokenizer(&tok, file) && "Init tok failed");
     kac_Token t = kac_TokenizerNext(&tok);
