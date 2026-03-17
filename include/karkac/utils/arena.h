@@ -1,5 +1,5 @@
-#ifndef KAC_ARENA_H
-#define KAC_ARENA_H
+#ifndef KAC_UTILS_ARENA_H
+#define KAC_UTILS_ARENA_H
 #include<stdint.h>
 #include<stddef.h>
 #include<stdbool.h>
