@@ -1,6 +1,6 @@
-add_kac_library(parser 
-    parser.c 
+add_karkac_library(parse 
+    Parser.c 
     LINK_LIBS 
-        karkac::arena 
-        karkac::lexer
+        karkac::util_arena 
+        karkac::lex
 )

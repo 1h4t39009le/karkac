@@ -6,7 +6,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(KARKAC_INCLUDE_DIR
     ${CMAKE_SOURCE_DIR}/include CACHE INTERNAL ""
 )
-macro(add_kac_library name)
+macro(add_karkac_library name)
     cmake_parse_arguments(ARG "STATIC;SHARED" "" "LINK_LIBS;PUBLIC_INCLUDES;PRIVATE_INCLUDES" ${ARGN})
     if(ARG_SHARED)
         set(LIB_TYPE SHARED)

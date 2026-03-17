@@ -1,23 +1,23 @@
 #include <stdio.h>
 #include <assert.h>
-#include <karkac/parse/parser.h>
-#include <karkac/lex/lexer.h>
-#include <karkac/lex/token.h>
-#include <karkac/utils/arena.h>
+#include <karkac/parse/Parser.h>
+#include <karkac/lex/Lexer.h>
+#include <karkac/lex/Token.h>
+#include <karkac/utils/Arena.h>
 
 int main(){
     FILE *file = fopen("tools/kac/kac.c", "r");
-    kac_Lexer lex;
-    assert(kac_InitLexer(&lex, file) && "Init lex failed");
-    kac_Token t = kac_LexerNext(&lex);
-    assert(kac_DeinitLexer(&lex) && "Deinit lex failed");
+    kc_Lexer lex;
+    assert(kc_InitLexer(&lex, file) && "Init lex failed");
+    kc_Token t = kc_LexerNext(&lex);
+    assert(kc_DeinitLexer(&lex) && "Deinit lex failed");
     fclose(file);
     printf("Hello, World!\n");
-    kac_Arena arena;
-    kac_InitArena(&arena, 1024);
-    int *nosegfaultpls = kac_ArenaAlloc(&arena, sizeof(int));
+    kc_Arena arena;
+    kc_InitArena(&arena, 1024);
+    int *nosegfaultpls = kc_ArenaAlloc(&arena, sizeof(int));
     *nosegfaultpls = 10;
     printf("Hello %d\n", *nosegfaultpls);
-    kac_ArenaFree(&arena);
+    kc_ArenaFree(&arena);
     return 0;
 }

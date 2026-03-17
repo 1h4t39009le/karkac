@@ -1,0 +1,3 @@
+#ifndef KARKAC_PARSE_PARSER_H
+#define KARKAC_PARSE_PARSER_H
+#endif

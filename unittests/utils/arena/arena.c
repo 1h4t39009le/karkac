@@ -1,11 +1,11 @@
 #include <check.h>
-#include <karkac/utils/arena.h>
+#include <karkac/utils/Arena.h>
 #include <stdint.h>
 
 // Тест инициализации арены
 START_TEST(test_arena_init) {
-    kac_Arena arena;
-    int result = kac_InitArena(&arena, 1024);
+    kc_Arena arena;
+    int result = kc_InitArena(&arena, 1024);
     
     ck_assert_int_eq(result, 1);  // true в C обычно 1
     ck_assert_ptr_nonnull(arena.region);
@@ -15,10 +15,10 @@ END_TEST
 
 // Тест выделения одного элемента
 START_TEST(test_arena_alloc_single) {
-    kac_Arena arena;
-    kac_InitArena(&arena, 1024);
+    kc_Arena arena;
+    kc_InitArena(&arena, 1024);
     
-    int *p = kac_ArenaAlloc(&arena, sizeof(int));
+    int *p = kc_ArenaAlloc(&arena, sizeof(int));
     ck_assert_ptr_nonnull(p);
     
     *p = 42;
@@ -28,12 +28,12 @@ END_TEST
 
 // Тест выделения нескольких элементов в одной области
 START_TEST(test_arena_alloc_multiple_same_region) {
-    kac_Arena arena;
-    kac_InitArena(&arena, 64);  // Достаточно большая арена
+    kc_Arena arena;
+    kc_InitArena(&arena, 64);  // Достаточно большая арена
     
-    void *p1 = kac_ArenaAlloc(&arena, 16);
-    void *p2 = kac_ArenaAlloc(&arena, 16);
-    void *p3 = kac_ArenaAlloc(&arena, 16);
+    void *p1 = kc_ArenaAlloc(&arena, 16);
+    void *p2 = kc_ArenaAlloc(&arena, 16);
+    void *p3 = kc_ArenaAlloc(&arena, 16);
     
     ck_assert_ptr_nonnull(p1);
     ck_assert_ptr_nonnull(p2);
@@ -47,20 +47,20 @@ END_TEST
 
 // Тест создания новой области при нехватке места
 START_TEST(test_arena_alloc_new_region) {
-    kac_Arena arena;
-    kac_InitArena(&arena, 16);  // Маленькая арена
+    kc_Arena arena;
+    kc_InitArena(&arena, 16);  // Маленькая арена
     
-    void *p1 = kac_ArenaAlloc(&arena, 8);
+    void *p1 = kc_ArenaAlloc(&arena, 8);
     ck_assert_ptr_nonnull(p1);
     
     // Сохраняем указатель на первую область
-    kac_ArenaRegion *first_region = arena.region;
+    kc_ArenaRegion *first_region = arena.region;
     
     // Заполняем первую область
-    kac_ArenaAlloc(&arena, 8);  // второе выделение
+    kc_ArenaAlloc(&arena, 8);  // второе выделение
     
     // Третье выделение должно создать новую область
-    void *p3 = kac_ArenaAlloc(&arena, 8);
+    void *p3 = kc_ArenaAlloc(&arena, 8);
     ck_assert_ptr_nonnull(p3);
     
     // Проверяем, что указатель из новой области не перекрывается с первой
@@ -70,22 +70,22 @@ END_TEST
 
 // Тест выделения слишком большого блока
 START_TEST(test_arena_alloc_too_big) {
-    kac_Arena arena;
-    kac_InitArena(&arena, 16);
+    kc_Arena arena;
+    kc_InitArena(&arena, 16);
     
-    void *p = kac_ArenaAlloc(&arena, 32);  // больше размера области
+    void *p = kc_ArenaAlloc(&arena, 32);  // больше размера области
     ck_assert_ptr_null(p);
 }
 END_TEST
 
 // Тест выравнивания памяти
 START_TEST(test_arena_alignment) {
-    kac_Arena arena;
-    kac_InitArena(&arena, 1024);
+    kc_Arena arena;
+    kc_InitArena(&arena, 1024);
     
-    char *p1 = kac_ArenaAlloc(&arena, 3);  // невыровненный размер
-    int *p2 = kac_ArenaAlloc(&arena, sizeof(int));
-    double *p3 = kac_ArenaAlloc(&arena, sizeof(double));
+    char *p1 = kc_ArenaAlloc(&arena, 3);  // невыровненный размер
+    int *p2 = kc_ArenaAlloc(&arena, sizeof(int));
+    double *p3 = kc_ArenaAlloc(&arena, sizeof(double));
     
     ck_assert_ptr_nonnull(p1);
     ck_assert_ptr_nonnull(p2);
@@ -101,13 +101,13 @@ END_TEST
 
 // Тест последовательного выделения и проверка paddding
 START_TEST(test_arena_padding) {
-    kac_Arena arena;
-    kac_InitArena(&arena, 1024);
+    kc_Arena arena;
+    kc_InitArena(&arena, 1024);
     
     // Выделяем блоки разного размера
-    char *p1 = kac_ArenaAlloc(&arena, 1);
-    char *p2 = kac_ArenaAlloc(&arena, 1);
-    char *p3 = kac_ArenaAlloc(&arena, 1);
+    char *p1 = kc_ArenaAlloc(&arena, 1);
+    char *p2 = kc_ArenaAlloc(&arena, 1);
+    char *p3 = kc_ArenaAlloc(&arena, 1);
     
     ck_assert_ptr_nonnull(p1);
     ck_assert_ptr_nonnull(p2);
@@ -125,19 +125,19 @@ END_TEST
 
 // Тест освобождения арены
 START_TEST(test_arena_free) {
-    kac_Arena arena;
-    kac_InitArena(&arena, 64);
+    kc_Arena arena;
+    kc_InitArena(&arena, 64);
     
     // Создаем несколько областей
-    kac_ArenaAlloc(&arena, 32);
-    kac_ArenaAlloc(&arena, 32);
-    kac_ArenaAlloc(&arena, 32);  // создаст новую область
+    kc_ArenaAlloc(&arena, 32);
+    kc_ArenaAlloc(&arena, 32);
+    kc_ArenaAlloc(&arena, 32);  // создаст новую область
     
     // Освобождаем арену (просто проверяем что не падает)
-    kac_ArenaFree(&arena);
+    kc_ArenaFree(&arena);
     
     // После free арена должна быть в валидном состоянии для повторной инициализации
-    int result = kac_InitArena(&arena, 128);
+    int result = kc_InitArena(&arena, 128);
     ck_assert_int_eq(result, 1);
     ck_assert_ptr_nonnull(arena.region);
     ck_assert_uint_eq(arena.regsize, 128);
@@ -146,19 +146,19 @@ END_TEST
 
 // Тест на граничные условия (выделение ровно под размер)
 START_TEST(test_arena_boundary) {
-    kac_Arena arena;
-    kac_InitArena(&arena, 16);
+    kc_Arena arena;
+    kc_InitArena(&arena, 16);
     
     // Заполняем область полностью
-    void *p1 = kac_ArenaAlloc(&arena, 16);
+    void *p1 = kc_ArenaAlloc(&arena, 16);
     ck_assert_ptr_nonnull(p1);
     
     // Следующее выделение должно создать новую область
-    void *p2 = kac_ArenaAlloc(&arena, 1);
+    void *p2 = kc_ArenaAlloc(&arena, 1);
     ck_assert_ptr_nonnull(p2);
     
     // Проверяем, что указатели из разных областей
-    kac_ArenaRegion *region = arena.region;
+    kc_ArenaRegion *region = arena.region;
     ck_assert(region->prev != NULL);  // есть предыдущая область
 }
 END_TEST

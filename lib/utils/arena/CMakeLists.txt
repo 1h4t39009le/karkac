@@ -1,4 +1,4 @@
-add_kac_library(arena 
-    arena.c
+add_karkac_library(util_arena 
+    Arena.c
 )
 

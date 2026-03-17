@@ -1,1 +1,1 @@
-add_kac_library(lexer lexer.c)
+add_karkac_library(lex Lexer.c)
