@@ -8,7 +8,7 @@
 
 int main(int argc, char **argv){
     if(!argv[1]){
-        printf("provide .c source file");
+        printf("provide .c source file\n");
         return EXIT_FAILURE;
     }
     char *src_path = argv[1];
