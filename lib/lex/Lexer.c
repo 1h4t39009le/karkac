@@ -1,15 +1,16 @@
 #include <karkac/lex/Lexer.h>
 #include "Lexer_impl.h"
 #include <ctype.h>
-bool kc_InitLexer(kc_Lexer *lex, FILE *rdstream){
-    if(rdstream == NULL) return false;
+kc_Status kc_InitLexer(kc_Lexer *lex, FILE *rdstream){
+    if(rdstream == NULL)
+        return KC_STATUS_FAILURE;
     *lex = (kc_Lexer){
         .rdstream = rdstream,
         .rdchar = '\0',
         .pinpos = 0,
         .curpos = 0
     };
-    return true;
+    return KC_STATUS_SUCCESS;
 }
 #define KC__LEX_RETURN_TOKEN(kind) do{return kc__LexerSaveToken(lex, (kind));}while(0);
 kc_Token kc_LexerNext(kc_Lexer *lex){
@@ -39,7 +40,7 @@ kc_Token kc_LexerNext(kc_Lexer *lex){
         }
     }
 }
-bool kc_DeinitLexer(kc_Lexer *lex){}
+kc_Status kc_DeinitLexer(kc_Lexer *lex){return KC_STATUS_SUCCESS;}
 // LEXER_IMPL
 static int kc__LexerGetChar(kc_Lexer *lex){
     if(lex->rdchar != EOF){

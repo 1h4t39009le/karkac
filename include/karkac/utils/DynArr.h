@@ -22,5 +22,5 @@
         (da)->items[(da)->count++] = (item);   \
     } while (0)
 #define kc_DynArrForeach(Type, it, da) for (Type *it = (da)->items; it < (da)->items + (da)->count; ++it)
-#define kc_DynArrFree(da) free((da))
+#define kc_DynArrFree(da) free((da)->items)
 #endif

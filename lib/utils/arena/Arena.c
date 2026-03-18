@@ -1,13 +1,14 @@
 #include <karkac/utils/Arena.h>
 #include <stdlib.h>
 #include "Arena_impl.h"
-bool kc_InitArena(kc_Arena *ar, size_t regsize)
+kc_Status kc_InitArena(kc_Arena *ar, size_t regsize)
 {
     ar->regsize = regsize;
     ar->region = NULL;
     kc_ArenaRegion *region = kc__ArenaAddRegion(ar);
-    if(region == NULL) return false;
-    return true;
+    if(region == NULL) 
+        return KC_STATUS_FAILURE;
+    return KC_STATUS_SUCCESS;
 }
 void *kc_ArenaAlloc(kc_Arena *ar, size_t size)
 {
