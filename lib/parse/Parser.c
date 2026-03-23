@@ -79,7 +79,8 @@ static kc_ExprNode kc__ParserParsePrimary(kc_Parser *prs){
         kc_Token inttok = kc__ParserPullToken(prs);
         KC_NODE_CONFIG(kc_IntExprNode *intexpr){
             intexpr = KC__PARSER_CREATE_NODE(prs, intexpr, KC_INT_EXPR_TAG);
-            intexpr->value = 666;
+            char *intstr = kc_ReadSubstrFromFile(inttok.start, inttok.end, prs->rdstream);
+            intexpr->value = atoi(intstr);
         } 
         return KC_ARCHE_CAST(intexpr);
     default:
