@@ -7,6 +7,7 @@ typedef enum{
     KC_TOKEN_INVALID,
     //SYMBOLS
     KC_TOKEN_PLUS,
+    KC_TOKEN_STAR,
     KC_TOKEN_SEMICOLON,
     KC_TOKEN_EQUALS,
     //LITERALS
@@ -26,6 +27,7 @@ static const char *kc_TokenKindAsStr(kc_TokenKind kind){
     case KC_TOKEN_EOF: return "EOF";
     case KC_TOKEN_INVALID: return "INVALID";
     case KC_TOKEN_PLUS: return "+";
+    case KC_TOKEN_STAR: return "*";
     case KC_TOKEN_SEMICOLON: return ";";
     case KC_TOKEN_INT: return "INT";
     default: return "???";

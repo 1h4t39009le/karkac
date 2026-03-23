@@ -23,6 +23,8 @@ kc_Token kc_LexerNext(kc_Lexer *lex){
             KC__LEX_RETURN_TOKEN(KC_TOKEN_EOF);
         case '+':
             KC__LEX_RETURN_TOKEN(KC_TOKEN_PLUS);
+        case '*':
+            KC__LEX_RETURN_TOKEN(KC_TOKEN_STAR);
         case '=':
             KC__LEX_RETURN_TOKEN(KC_TOKEN_EQUALS);
         case ';':

@@ -33,12 +33,12 @@ kc_Status kc_DeinitParser(kc_Parser *prs){
                 kc_DynArrFree(&program->nodes);
                 continue;
             }
-        case KC_ARCHE_DECL:
-            kc_DeclNode decl = handle->ptr;
-            switch(decl->tag){
-            case KC_VAR_DECL_TAG:
-                kc_VarDeclNode *var_decl = KC_ARCHE_CAST(decl);
-                free(var_decl->id);
+        case KC_ARCHE_DECLARATOR:
+            kc_DeclNode decla = handle->ptr;
+            switch(decla->tag){
+            case KC_TERM_DECLARATOR_TAG:
+                kc_TermDeclaratorNode *term_decla = KC_ARCHE_CAST(decla);
+                free(term_decla->ident);
                 continue;
             }
         default:
@@ -105,23 +105,52 @@ static kc_ExprNode kc__ParserParseAddition(kc_Parser *prs){
     }
     return expr;
 } 
-static kc_TypeNode kc__ParserParseType(kc_Parser *prs){
+static kc_DeclaratorNode kc__ParserParseDeclarator(kc_Parser *prs){
+    kc_DeclaratorNode decla = NULL;
+    if(kc__ParserMatchKind(prs, KC_TOKEN_IDENT)){
+        kc_Token identtok = kc__ParserPullToken(prs);
+        char *identstr = kc_ReadSubstrFromFile(identtok.start, identtok.end, prs->rdstream);
+        KC_NODE_CONFIG(kc_TermDeclaratorNode *term_decla){
+            term_decla = KC__PARSER_CREATE_NODE(prs, term_decla, KC_TERM_DECLARATOR_TAG);
+            term_decla->ident = identstr; 
+        }
+        decla = KC_ARCHE_CAST(term_decla);
+    }else if(kc__ParserMatchKind(prs, KC_TOKEN_STAR)){
+        size_t count = 0;
+        while(kc__ParserMatchKind(prs, KC_TOKEN_STAR)){
+            kc__ParserPullToken(prs);
+            count++;
+        }
+        kc_DeclaratorNode inner = kc__ParserParseDeclarator(prs);
+        if(inner == NULL)
+            return NULL;
+        KC_NODE_CONFIG(kc_PointerDeclaratorNode *ptr_decla){
+            ptr_decla = KC__PARSER_CREATE_NODE(prs, ptr_decla, KC_POINTER_DECLARATOR_TAG);
+            ptr_decla->count = count;
+            ptr_decla->inner = inner;
+        }
+        decla = KC_ARCHE_CAST(ptr_decla);
+    }
+    KC__PARSER_ENQUEUE_CLEANUP(prs, decla, KC_ARCHE_DECLARATOR);
+    return decla;
+}
+static kc_TypeSpecNode kc__ParserParseTypeSpec(kc_Parser *prs){
     if(!kc__ParserMatchKind(prs, KC_TOKEN_RESERVED_INT))
         return NULL;
     kc__ParserPullToken(prs);
-    KC_NODE_CONFIG(kc_BaseTypeNode *base_type){
-        base_type = KC__PARSER_CREATE_NODE(prs, base_type, KC_BASE_TYPE_TAG);
-        base_type->kind = KC_BASE_TYPE_INT;
+    KC_NODE_CONFIG(kc_BaseTypeSpecNode *base_type_spec){
+        base_type_spec = KC__PARSER_CREATE_NODE(prs, base_type_spec, KC_BASE_TYPE_SPEC_TAG);
+        base_type_spec->kind = KC_BASE_TYPE_SPEC_INT;
     }
-    return KC_ARCHE_CAST(base_type);
+    return KC_ARCHE_CAST(base_type_spec);
 }
 static kc_DeclNode kc__ParserParseDecl(kc_Parser *prs){
-    kc_TypeNode type = kc__ParserParseType(prs);
-    if(type == NULL)
+    kc_TypeSpecNode specifier = kc__ParserParseTypeSpec(prs);
+    if(specifier == NULL)
         return NULL;
-    if(!kc__ParserMatchKind(prs, KC_TOKEN_IDENT))
+    kc_DeclaratorNode decla = kc__ParserParseDeclarator(prs);
+    if(decla == NULL)
         return NULL;
-    kc_Token identtok = kc__ParserPullToken(prs);
     kc_ExprNode init = NULL;
     if(kc__ParserMatchKind(prs, KC_TOKEN_EQUALS)){
         kc__ParserPullToken(prs);
@@ -135,11 +164,10 @@ static kc_DeclNode kc__ParserParseDecl(kc_Parser *prs){
     kc__ParserPullToken(prs);
     KC_NODE_CONFIG(kc_VarDeclNode *var_decl){
         var_decl = KC__PARSER_CREATE_NODE(prs, var_decl, KC_VAR_DECL_TAG);
-        var_decl->type = type;
+        var_decl->specifier = specifier;
         var_decl->init = init;
-        var_decl->id = kc_ReadSubstrFromFile(identtok.start, identtok.end, prs->rdstream);
+        var_decl->declarator = decla;
     }
-    KC__PARSER_ENQUEUE_CLEANUP(prs, var_decl, KC_ARCHE_DECL);
     return KC_ARCHE_CAST(var_decl);
 }
 static kc_Status kc__ParserParseProgram(kc_Parser *prs, kc_ProgramGroupNode *program){
