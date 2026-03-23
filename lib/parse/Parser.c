@@ -34,7 +34,7 @@ kc_Status kc_DeinitParser(kc_Parser *prs){
                 continue;
             }
         case KC_ARCHE_DECLARATOR:
-            kc_DeclNode decla = handle->ptr;
+            kc_DeclaratorNode decla = handle->ptr;
             switch(decla->tag){
             case KC_TERM_DECLARATOR_TAG:
                 kc_TermDeclaratorNode *term_decla = KC_ARCHE_CAST(decla);
@@ -81,6 +81,7 @@ static kc_ExprNode kc__ParserParsePrimary(kc_Parser *prs){
             intexpr = KC__PARSER_CREATE_NODE(prs, intexpr, KC_INT_EXPR_TAG);
             char *intstr = kc_ReadSubstrFromFile(inttok.start, inttok.end, prs->rdstream);
             intexpr->value = atoi(intstr);
+            free(intstr);
         } 
         return KC_ARCHE_CAST(intexpr);
     default:
