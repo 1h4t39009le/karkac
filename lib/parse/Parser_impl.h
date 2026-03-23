@@ -11,5 +11,10 @@ static bool kc__ParserIsEOF(kc_Parser *prs);
 
 static kc_ExprNode kc__ParserParsePrimary(kc_Parser *prs);
 static kc_ExprNode kc__ParserParseAddition(kc_Parser *prs);
+static kc_DeclaratorNode kc__ParserParseDeclarator(kc_Parser *prs);
+static kc_TypeSpecNode kc__ParserParseTypeSpec(kc_Parser *prs);
+static kc_DeclNode kc__ParserParseDecl(kc_Parser *prs);
 static kc_Status kc__ParserParseProgram(kc_Parser *prs, kc_ProgramGroupNode *program);
+
 #endif
+
