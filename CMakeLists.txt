@@ -29,11 +29,12 @@ macro(add_karkac_library name)
     endif()
     add_library(karkac::${name} ALIAS ${name})
 endmacro()
-
+add_subdirectory(lib/utils/common)
 add_subdirectory(lib/utils/arena)
 add_subdirectory(lib/lex)
 add_subdirectory(lib/parse)
 add_subdirectory(tools/kac)
+
 option(BUILD_TESTING "Build tests" ON)
 if(BUILD_TESTING)
     enable_testing()

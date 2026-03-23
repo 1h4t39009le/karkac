@@ -4,10 +4,12 @@
 typedef struct{
     KC_EXTENDS_ARCHE
 } kc_ArcheNode;
-typedef kc_ArcheNode *kc_ExprNode, *kc_GroupNode;
+typedef kc_ArcheNode *kc_ExprNode, *kc_GroupNode, *kc_TypeNode, *kc_DeclNode;
 typedef enum{
     KC_ARCHE_EXPR,
-    KC_ARCHE_GROUP
+    KC_ARCHE_GROUP,
+    KC_ARCHE_TYPE,
+    KC_ARCHE_DECL
 } kc_ArcheHandleKind;
 typedef struct{
     kc_ArcheNode *ptr;

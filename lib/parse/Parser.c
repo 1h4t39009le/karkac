@@ -5,6 +5,7 @@ kc_Status kc_InitParser(kc_Parser *prs, FILE *rdstream){
     if(rdstream == NULL)
         return KC_STATUS_FAILURE;
     KC_SETZ(prs); //set 0 for dyn arrays
+    prs->rdstream = rdstream;
 
     KC_ON_FAILURE(kc_InitArena(&prs->arche_arena, 1024))
         return KC_STATUS_FAILURE;
@@ -30,6 +31,14 @@ kc_Status kc_DeinitParser(kc_Parser *prs){
             case KC_PROGRAM_GROUP_TAG:
                 kc_ProgramGroupNode *program = KC_ARCHE_CAST(group);
                 kc_DynArrFree(&program->nodes);
+                continue;
+            }
+        case KC_ARCHE_DECL:
+            kc_DeclNode decl = handle->ptr;
+            switch(decl->tag){
+            case KC_VAR_DECL_TAG:
+                kc_VarDeclNode *var_decl = KC_ARCHE_CAST(decl);
+                free(var_decl->id);
                 continue;
             }
         default:
@@ -96,17 +105,51 @@ static kc_ExprNode kc__ParserParseAddition(kc_Parser *prs){
     }
     return expr;
 } 
+static kc_TypeNode kc__ParserParseType(kc_Parser *prs){
+    if(!kc__ParserMatchKind(prs, KC_TOKEN_RESERVED_INT))
+        return NULL;
+    kc__ParserPullToken(prs);
+    KC_NODE_CONFIG(kc_BaseTypeNode *base_type){
+        base_type = KC__PARSER_CREATE_NODE(prs, base_type, KC_BASE_TYPE_TAG);
+        base_type->kind = KC_BASE_TYPE_INT;
+    }
+    return KC_ARCHE_CAST(base_type);
+}
+static kc_DeclNode kc__ParserParseDecl(kc_Parser *prs){
+    kc_TypeNode type = kc__ParserParseType(prs);
+    if(type == NULL)
+        return NULL;
+    if(!kc__ParserMatchKind(prs, KC_TOKEN_IDENT))
+        return NULL;
+    kc_Token identtok = kc__ParserPullToken(prs);
+    kc_ExprNode init = NULL;
+    if(kc__ParserMatchKind(prs, KC_TOKEN_EQUALS)){
+        kc__ParserPullToken(prs);
+        init = kc__ParserParseAddition(prs);
+        if(init == NULL)
+            return NULL;
+    }
+    //printf("Fck %d %d\n", prs->rdtoken.start, prs->rdtoken.end);
+    if(!kc__ParserMatchKind(prs, KC_TOKEN_SEMICOLON))
+        return NULL;
+    kc__ParserPullToken(prs);
+    KC_NODE_CONFIG(kc_VarDeclNode *var_decl){
+        var_decl = KC__PARSER_CREATE_NODE(prs, var_decl, KC_VAR_DECL_TAG);
+        var_decl->type = type;
+        var_decl->init = init;
+        var_decl->id = kc_ReadSubstrFromFile(identtok.start, identtok.end, prs->rdstream);
+    }
+    KC__PARSER_ENQUEUE_CLEANUP(prs, var_decl, KC_ARCHE_DECL);
+    return KC_ARCHE_CAST(var_decl);
+}
 static kc_Status kc__ParserParseProgram(kc_Parser *prs, kc_ProgramGroupNode *program){
     while(!kc__ParserIsEOF(prs)){
-        switch(KC_ARCHE_EXPR){
-        case KC_ARCHE_EXPR:
-            kc_ExprNode expr = kc__ParserParseAddition(prs);
-            if(expr == NULL)
+        switch(KC_ARCHE_DECL){
+        case KC_ARCHE_DECL:
+            kc_DeclNode decl = kc__ParserParseDecl(prs);
+            if(decl == NULL)
                 return KC_STATUS_FAILURE;
-            if(!kc__ParserMatchKind(prs, KC_TOKEN_SEMICOLON))
-                return KC_STATUS_FAILURE;
-            kc__ParserPullToken(prs);
-            kc_DynArrAppend(&program->nodes, expr);
+            kc_DynArrAppend(&program->nodes,decl);
         }
     }
     return KC_STATUS_SUCCESS;

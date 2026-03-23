@@ -7,7 +7,7 @@ START_TEST(test_arena_init) {
     kc_Arena arena;
     int result = kc_InitArena(&arena, 1024);
     
-    ck_assert_int_eq(result, 1);  // true в C обычно 1
+    ck_assert_int_eq(result, KC_STATUS_SUCCESS);  // true в C обычно 1
     ck_assert_ptr_nonnull(arena.region);
     ck_assert_uint_eq(arena.regsize, 1024);
 }
@@ -138,7 +138,7 @@ START_TEST(test_arena_free) {
     
     // После free арена должна быть в валидном состоянии для повторной инициализации
     int result = kc_InitArena(&arena, 128);
-    ck_assert_int_eq(result, 1);
+    ck_assert_int_eq(result, KC_STATUS_SUCCESS);
     ck_assert_ptr_nonnull(arena.region);
     ck_assert_uint_eq(arena.regsize, 128);
 }

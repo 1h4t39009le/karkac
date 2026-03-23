@@ -6,6 +6,6 @@ typedef enum{
 } kc_GroupNodeTag;
 typedef struct{
     KC_EXTENDS_ARCHE // tag = KC_PROGRAM_GROUP_TAG
-    kc_DynArr(kc_ExprNode) nodes;
+    kc_DynArr(kc_DeclNode) nodes;
 } kc_ProgramGroupNode; // !! do not store in arena
 #endif
